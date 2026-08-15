@@ -1,6 +1,7 @@
 package dev.decio.personalfinance.service;
 
 import dev.decio.personalfinance.model.SpendingEntry;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.stream.Collectors;
  * in Java rather than SQL SUM(), since SQLite has no arbitrary-precision decimal
  * type and evaluates SQL-side aggregates as IEEE754 doubles internally.
  */
+@Component
 public class MonthlySummaryCalculator {
 
     public MonthlySummary calculate(List<SpendingEntry> entries, Optional<BigDecimal> income) {
