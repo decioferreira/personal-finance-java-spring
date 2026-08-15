@@ -55,6 +55,10 @@ public class MonthlyIncome {
         this.amount = amount;
     }
 
+    public void updateAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
+
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
