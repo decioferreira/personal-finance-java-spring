@@ -62,6 +62,13 @@ public class SpendingEntry {
         this.description = description;
     }
 
+    public void update(LocalDate date, BigDecimal amount, String description, Category category) {
+        this.date = date;
+        this.amount = amount;
+        this.description = description;
+        this.category = category;
+    }
+
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
