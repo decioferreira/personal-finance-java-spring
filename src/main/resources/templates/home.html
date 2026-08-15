@@ -10,6 +10,7 @@
     <h1>Welcome, <span th:text="${email}">user</span></h1>
     <nav>
         <a th:href="@{/categories}">Categories</a>
+        <a th:href="@{/spending}">Spending</a>
     </nav>
     <form th:action="@{/logout}" method="post">
         <button type="submit">Log out</button>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Edit spending entry</title>
+</head>
+<body>
+<main>
+    <h1>Edit spending entry</h1>
+    <form th:action="@{/spending/{id}(id=${entryId})}" th:object="${spendingEntryForm}" method="post">
+        <div>
+            <label for="date">Date</label>
+            <input type="date" id="date" th:field="*{date}" required="required"/>
+            <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}">Date error</span>
+        </div>
+        <div>
+            <label for="amount">Amount</label>
+            <input type="number" step="0.01" min="0.01" id="amount" th:field="*{amount}" required="required"/>
+            <span th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Amount error</span>
+        </div>
+        <div>
+            <label for="description">Description</label>
+            <input type="text" id="description" th:field="*{description}" required="required"/>
+            <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</span>
+        </div>
+        <div>
+            <label for="categoryId">Category</label>
+            <select id="categoryId" th:field="*{categoryId}" required="required">
+                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">
+                    Category
+                </option>
+            </select>
+            <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Category error</span>
+        </div>
+        <button type="submit">Save</button>
+    </form>
+    <p><a th:href="@{/spending}">Cancel</a></p>
+</main>
+</body>
+</html>
