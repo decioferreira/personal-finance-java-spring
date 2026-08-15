@@ -78,6 +78,26 @@ class SpendingEntryServiceTest {
     }
 
     @Test
+    void getsOwnedEntry() {
+        SpendingEntry entry = withId(
+                new SpendingEntry(user, category, LocalDate.of(2026, 8, 1), new BigDecimal("10.00"), "Coffee"), 25L);
+        when(spendingEntryRepository.findById(25L)).thenReturn(Optional.of(entry));
+
+        assertThat(spendingEntryService.get(user, 25L)).isEqualTo(entry);
+    }
+
+    @Test
+    void refusesToGetAnotherUsersEntry() {
+        SpendingEntry othersEntry = withId(
+                new SpendingEntry(otherUser, category, LocalDate.of(2026, 8, 1), new BigDecimal("10.00"), "Coffee"),
+                26L);
+        when(spendingEntryRepository.findById(26L)).thenReturn(Optional.of(othersEntry));
+
+        assertThatThrownBy(() -> spendingEntryService.get(user, 26L))
+                .isInstanceOf(SpendingEntryNotFoundException.class);
+    }
+
+    @Test
     void updatesOwnedEntry() {
         SpendingEntry entry = withId(
                 new SpendingEntry(user, category, LocalDate.of(2026, 8, 1), new BigDecimal("10.00"), "Coffee"), 30L);

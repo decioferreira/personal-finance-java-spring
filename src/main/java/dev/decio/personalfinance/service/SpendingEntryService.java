@@ -27,6 +27,10 @@ public class SpendingEntryService {
         return spendingEntryRepository.findByUser(user);
     }
 
+    public SpendingEntry get(User user, Long entryId) {
+        return getOwnedEntry(user, entryId);
+    }
+
     public SpendingEntry create(
             User user, LocalDate date, BigDecimal amount, String description, Long categoryId) {
         Category category = getOwnedCategory(user, categoryId);
