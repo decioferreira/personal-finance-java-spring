@@ -1,6 +1,7 @@
 package dev.decio.personalfinance.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -38,6 +39,7 @@ public class SpendingEntry {
     @Column(nullable = false)
     private LocalDate date;
 
+    @Convert(converter = MoneyConverter.class)
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 

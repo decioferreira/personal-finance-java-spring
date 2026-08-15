@@ -36,6 +36,7 @@ public class MonthlyIncome {
     @Column(nullable = false)
     private YearMonth month;
 
+    @Convert(converter = MoneyConverter.class)
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
