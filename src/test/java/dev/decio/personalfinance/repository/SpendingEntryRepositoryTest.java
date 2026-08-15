@@ -97,4 +97,30 @@ class SpendingEntryRepositoryTest {
                 .extracting(SpendingEntry::getDescription)
                 .containsExactlyInAnyOrder("Coffee", "Lunch");
     }
+
+    @Test
+    void findsEntriesWithinDateRangeInclusiveOfBoundariesButNotAdjacentMonths() {
+        User user = userRepository.saveAndFlush(new User("frank@example.com", "hashed-password"));
+        Category category = categoryRepository.saveAndFlush(new Category(user, "Food"));
+
+        spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 7, 31), "Last day of July"));
+        spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 8, 1), "First day of August"));
+        spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 8, 15), "Mid August"));
+        spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 8, 31), "Last day of August"));
+        spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 9, 1), "First day of September"));
+
+        assertThat(spendingEntryRepository.findByUserAndDateBetween(
+                        user, LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 31)))
+                .extracting(SpendingEntry::getDescription)
+                .containsExactlyInAnyOrder("First day of August", "Mid August", "Last day of August");
+    }
+
+    private SpendingEntry entry(User user, Category category, LocalDate date, String description) {
+        return new SpendingEntry(user, category, date, new BigDecimal("10.00"), description);
+    }
 }
