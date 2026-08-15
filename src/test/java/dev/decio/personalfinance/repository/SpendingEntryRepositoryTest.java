@@ -68,6 +68,25 @@ class SpendingEntryRepositoryTest {
     }
 
     @Test
+    void reloadedAmountKeepsTwoDecimalPlacesForDisplay() {
+        // SQLite's NUMERIC-affinity storage silently converts "320.50" to the REAL
+        // value 320.5, and its own value-to-text rendering (used when Hibernate reads
+        // the column back) drops the trailing zero - so isEqualByComparingTo above can
+        // pass while the value still displays wrong ("320.5" instead of "320.50").
+        User user = userRepository.saveAndFlush(new User("ivan@example.com", "hashed-password"));
+        Category category = categoryRepository.saveAndFlush(new Category(user, "Food"));
+
+        SpendingEntry saved = spendingEntryRepository.saveAndFlush(
+                entry(user, category, LocalDate.of(2026, 8, 1), "Lunch"));
+        Long id = saved.getId();
+        entityManager.clear();
+
+        SpendingEntry reloaded = spendingEntryRepository.findById(id).orElseThrow();
+        assertThat(reloaded.getAmount().scale()).isEqualTo(2);
+        assertThat(reloaded.getAmount().toPlainString()).isEqualTo("10.00");
+    }
+
+    @Test
     void rejectsNonPositiveAmount() {
         User user = userRepository.saveAndFlush(new User("bob@example.com", "hashed-password"));
         Category category = categoryRepository.saveAndFlush(new Category(user, "Food"));
@@ -139,6 +158,26 @@ class SpendingEntryRepositoryTest {
         assertThat(reloaded.getAmount()).isEqualByComparingTo("42.00");
         assertThat(reloaded.getDescription()).isEqualTo("Taxi");
         assertThat(reloaded.getCategory().getId()).isEqualTo(transport.getId());
+    }
+
+    @Test
+    void loadedEntriesHaveCategoryEagerlyInitialized() {
+        // With spring.jpa.open-in-view=false, the Hibernate session behind a repository
+        // call closes as soon as the call returns. A caller (e.g. the dashboard's
+        // category-total calculation, or a Thymeleaf template) that then lazily
+        // accesses entry.getCategory() outside any transaction gets a
+        // LazyInitializationException, not a clean fetch - it doesn't fail here in
+        // @DataJpaTest because the whole test method shares one open session, which is
+        // exactly why this needs an explicit initialization check rather than relying
+        // on "it didn't throw" in a test.
+        User user = userRepository.saveAndFlush(new User("henry@example.com", "hashed-password"));
+        Category category = categoryRepository.saveAndFlush(new Category(user, "Food"));
+        spendingEntryRepository.saveAndFlush(entry(user, category, LocalDate.of(2026, 8, 1), "Coffee"));
+        entityManager.clear();
+
+        SpendingEntry loaded = spendingEntryRepository.findByUser(user).get(0);
+
+        assertThat(org.hibernate.Hibernate.isInitialized(loaded.getCategory())).isTrue();
     }
 
     private SpendingEntry entry(User user, Category category, LocalDate date, String description) {
