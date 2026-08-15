@@ -120,6 +120,27 @@ class SpendingEntryRepositoryTest {
                 .containsExactlyInAnyOrder("First day of August", "Mid August", "Last day of August");
     }
 
+    @Test
+    void updatingFieldsPersistsAfterReload() {
+        User user = userRepository.saveAndFlush(new User("grace@example.com", "hashed-password"));
+        Category food = categoryRepository.saveAndFlush(new Category(user, "Food"));
+        Category transport = categoryRepository.saveAndFlush(new Category(user, "Transport"));
+
+        SpendingEntry saved = spendingEntryRepository.saveAndFlush(
+                entry(user, food, LocalDate.of(2026, 8, 1), "Lunch"));
+        Long id = saved.getId();
+
+        saved.update(LocalDate.of(2026, 8, 2), new BigDecimal("42.00"), "Taxi", transport);
+        spendingEntryRepository.saveAndFlush(saved);
+        entityManager.clear();
+
+        SpendingEntry reloaded = spendingEntryRepository.findById(id).orElseThrow();
+        assertThat(reloaded.getDate()).isEqualTo(LocalDate.of(2026, 8, 2));
+        assertThat(reloaded.getAmount()).isEqualByComparingTo("42.00");
+        assertThat(reloaded.getDescription()).isEqualTo("Taxi");
+        assertThat(reloaded.getCategory().getId()).isEqualTo(transport.getId());
+    }
+
     private SpendingEntry entry(User user, Category category, LocalDate date, String description) {
         return new SpendingEntry(user, category, date, new BigDecimal("10.00"), description);
     }
