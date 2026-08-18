@@ -4,32 +4,47 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Categories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<main>
-    <h1>Categories</h1>
-    <p><a th:href="@{/}">Back to home</a></p>
+<body class="min-h-screen bg-slate-100">
+<div th:replace="~{fragments/header :: nav('categories')}"></div>
 
-    <p th:if="${error}" th:text="${error}">Error</p>
+<main class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-xl font-semibold text-slate-900 mb-6">Categories</h1>
 
-    <ul>
-        <li th:each="category : ${categories}">
-            <span th:text="${category.name}">Category</span>
-            <form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post" style="display:inline">
-                <button type="submit">Delete</button>
-            </form>
-        </li>
-    </ul>
+    <p th:if="${error}" th:text="${error}"
+       class="mb-6 rounded-md bg-red-50 text-red-700 text-sm px-3 py-2">Error</p>
 
-    <h2>Add a category</h2>
-    <form th:action="@{/categories}" th:object="${categoryForm}" method="post">
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" th:field="*{name}" required="required"/>
-            <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</span>
-        </div>
-        <button type="submit">Add category</button>
-    </form>
+    <section class="bg-white rounded-xl shadow-sm p-6 mb-8">
+        <ul class="divide-y divide-slate-100">
+            <li th:each="category : ${categories}" class="flex items-center justify-between py-3">
+                <span class="text-slate-700" th:text="${category.name}">Category</span>
+                <form th:action="@{/categories/{id}/delete(id=${category.id})}" method="post">
+                    <button type="submit"
+                            class="text-sm font-medium text-red-600 hover:text-red-700">
+                        Delete
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </section>
+
+    <section class="bg-white rounded-xl shadow-sm p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-4">Add a category</h2>
+        <form th:action="@{/categories}" th:object="${categoryForm}" method="post" class="flex flex-wrap items-end gap-4">
+            <div>
+                <label for="name" class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+                <input type="text" id="name" th:field="*{name}" required="required"
+                       class="rounded-md border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none focus:ring-1"/>
+                <span th:if="${#fields.hasErrors('name')}" th:errors="*{name}"
+                      class="block mt-1 text-sm text-red-600">Name error</span>
+            </div>
+            <button type="submit"
+                    class="rounded-md bg-indigo-600 px-4 py-2 text-white font-medium hover:bg-indigo-700 transition-colors">
+                Add category
+            </button>
+        </form>
+    </section>
 </main>
 </body>
 </html>

@@ -4,38 +4,57 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Edit spending entry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-<main>
-    <h1>Edit spending entry</h1>
-    <form th:action="@{/spending/{id}(id=${entryId})}" th:object="${spendingEntryForm}" method="post">
-        <div>
-            <label for="date">Date</label>
-            <input type="date" id="date" th:field="*{date}" required="required"/>
-            <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}">Date error</span>
-        </div>
-        <div>
-            <label for="amount">Amount</label>
-            <input type="number" step="0.01" min="0.01" id="amount" th:field="*{amount}" required="required"/>
-            <span th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Amount error</span>
-        </div>
-        <div>
-            <label for="description">Description</label>
-            <input type="text" id="description" th:field="*{description}" required="required"/>
-            <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</span>
-        </div>
-        <div>
-            <label for="categoryId">Category</label>
-            <select id="categoryId" th:field="*{categoryId}" required="required">
-                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">
-                    Category
-                </option>
-            </select>
-            <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">Category error</span>
-        </div>
-        <button type="submit">Save</button>
-    </form>
-    <p><a th:href="@{/spending}">Cancel</a></p>
+<body class="min-h-screen bg-slate-100">
+<div th:replace="~{fragments/header :: nav('spending')}"></div>
+
+<main class="max-w-xl mx-auto px-4 py-8">
+    <h1 class="text-xl font-semibold text-slate-900 mb-6">Edit spending entry</h1>
+
+    <section class="bg-white rounded-xl shadow-sm p-6">
+        <form th:action="@{/spending/{id}(id=${entryId})}" th:object="${spendingEntryForm}" method="post" class="space-y-4">
+            <div>
+                <label for="date" class="block text-sm font-medium text-slate-700 mb-1">Date</label>
+                <input type="date" id="date" th:field="*{date}" required="required"
+                       class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none focus:ring-1"/>
+                <span th:if="${#fields.hasErrors('date')}" th:errors="*{date}"
+                      class="block mt-1 text-sm text-red-600">Date error</span>
+            </div>
+            <div>
+                <label for="amount" class="block text-sm font-medium text-slate-700 mb-1">Amount</label>
+                <input type="number" step="0.01" min="0.01" id="amount" th:field="*{amount}" required="required"
+                       class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none focus:ring-1"/>
+                <span th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"
+                      class="block mt-1 text-sm text-red-600">Amount error</span>
+            </div>
+            <div>
+                <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Description</label>
+                <input type="text" id="description" th:field="*{description}" required="required"
+                       class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none focus:ring-1"/>
+                <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}"
+                      class="block mt-1 text-sm text-red-600">Description error</span>
+            </div>
+            <div>
+                <label for="categoryId" class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                <select id="categoryId" th:field="*{categoryId}" required="required"
+                        class="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none focus:ring-1">
+                    <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}">
+                        Category
+                    </option>
+                </select>
+                <span th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"
+                      class="block mt-1 text-sm text-red-600">Category error</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button type="submit"
+                        class="rounded-md bg-indigo-600 px-4 py-2 text-white font-medium hover:bg-indigo-700 transition-colors">
+                    Save
+                </button>
+                <a th:href="@{/spending}" class="text-sm font-medium text-slate-600 hover:text-slate-800">Cancel</a>
+            </div>
+        </form>
+    </section>
 </main>
 </body>
 </html>

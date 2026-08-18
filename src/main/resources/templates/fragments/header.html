@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="nav(active)" class="bg-white border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+        <a th:href="@{/}" class="text-lg font-semibold text-slate-900">Personal Finance</a>
+        <div class="flex items-center gap-5">
+            <nav class="flex gap-5 text-sm font-medium">
+                <a th:href="@{/}"
+                   th:classappend="${active == 'dashboard'} ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-600'">Dashboard</a>
+                <a th:href="@{/categories}"
+                   th:classappend="${active == 'categories'} ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-600'">Categories</a>
+                <a th:href="@{/spending}"
+                   th:classappend="${active == 'spending'} ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-600'">Spending</a>
+            </nav>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                        class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                    Log out
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>
